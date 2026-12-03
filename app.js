@@ -91,7 +91,7 @@
 
   function goHome() {
     show('screen-title');
-    toast('已返回主界面，进度可用「继续游戏」恢复');
+    toast('已回到主界面。点「继续游戏」接着走');
   }
 
   function resumeGame() {

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="description" content="《七日密令》——阵营二选一的文字抉择游戏。反抗或保卫，选定一条线走到终章，随时回到任意决策点重选。">
+  <meta name="description" content="《七日密令》是阵营二选一的文字抉择游戏。反抗或保卫，选定一条线走到终章，途中可回到任意决策点重选。">
   <meta name="theme-color" content="#12100e">
   <title>七日密令 · 单阵营文字抉择游戏</title>
   <link rel="stylesheet" href="styles.css">
@@ -17,7 +17,7 @@
       <span class="toolbar-brand">七日密令</span>
       <span class="toolbar-status" id="toolbar-status"></span>
       <div class="toolbar-actions">
-        <button class="toolbar-btn" id="btn-home" type="button" title="返回主界面，当前进度仍保留在内存中">主界面</button>
+        <button class="toolbar-btn" id="btn-home" type="button" title="返回主界面，当前进度仍在">主界面</button>
         <button class="toolbar-btn" id="btn-open-flow" type="button">流程图</button>
       </div>
     </div>
@@ -30,7 +30,7 @@
       <div class="title-inner">
         <p class="eyebrow reveal">阵营二选一 · 流程图回溯 · 三种结局</p>
         <h1 class="game-title reveal">七日密令</h1>
-        <p class="game-subtitle reveal">一场关于信任、时机与代价的文字抉择</p>
+        <p class="game-subtitle reveal">选定一个阵营，走完七个抉择</p>
         <div class="rule reveal" aria-hidden="true"></div>
         <p class="game-hint reveal" id="title-hint"></p>
         <p class="disclaimer reveal" id="title-disclaimer"></p>
@@ -47,15 +47,15 @@
     <section class="screen" id="screen-intro" aria-label="选择阵营">
       <div class="page-head">
         <p class="eyebrow">序章 · 选择阵营</p>
-        <h2>同一个夜晚，两种立场</h2>
-        <p class="lead">这一局，你只能选择一个阵营。选定之后，沿这条线走到终章；途中可随时打开流程图，回到任意决策点重选。</p>
+        <h2>这一局，你站在哪一边</h2>
+        <p class="lead">一局只走一条线。中途可以打开流程图，回到走过的任意决策点重选。</p>
       </div>
       <div class="intro-grid">
         <button class="intro-card" id="intro-R" type="button" aria-label="选择反抗阵营"></button>
         <button class="intro-card" id="intro-S" type="button" aria-label="选择保卫阵营"></button>
       </div>
       <div class="rule" aria-hidden="true"></div>
-      <p class="intro-note">两条线的结局各自独立。换一个阵营，就是换一场完全不同的七夜。</p>
+      <p class="intro-note">两条线的结局各自独立。换一边，看到的是另一份案卷。</p>
     </section>
 
     <!-- 剧情节点 -->
@@ -102,8 +102,8 @@
       </div>
       <div class="flow-board" id="flow-board"></div>
       <div class="flow-note">
-        <p>点击任意<strong>已走过</strong>的节点，将从该节点<strong>完全重选</strong>——其后所有抉择都会清空，这条线的状态一并回退。</p>
-        <p class="flow-note-sub">命运分歧点以菱形标记。它们改变的不只是数值，还有后续的文本走向。</p>
+        <p>点击<strong>已走过</strong>的节点，即可从那里<strong>完全重选</strong>：此后的抉择会清空，这条线的状态一并回退。</p>
+        <p class="flow-note-sub">命运分歧点以菱形标记。这些节点会改变后续的文本走向。</p>
       </div>
       <div class="page-foot">
         <button class="btn btn--primary" id="btn-flow-back" type="button">返回游戏</button>
