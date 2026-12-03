@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="《七日密令》——双线并行的文字抉择游戏。反抗与保卫交替推进，每一步都在另一条线上激起回响。">
+  <meta name="theme-color" content="#12100e">
+  <title>七日密令 · 双线文字抉择游戏</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <!-- 常驻工具条 -->
+  <header class="toolbar" id="toolbar" hidden>
+    <div class="toolbar-inner">
+      <span class="toolbar-brand">七日密令</span>
+      <span class="toolbar-status" id="toolbar-status"></span>
+      <button class="toolbar-btn" id="btn-open-flow" type="button">流程图</button>
+    </div>
+  </header>
+
+  <main id="app" class="app-shell">
+
+    <!-- 标题页 -->
+    <section class="screen screen--active" id="screen-title" aria-label="标题页">
+      <div class="title-inner">
+        <p class="eyebrow reveal">双线并行 · 流程图回溯 · 九种结局</p>
+        <h1 class="game-title reveal">七日密令</h1>
+        <p class="game-subtitle reveal">一场关于信任、时机与代价的文字抉择</p>
+        <div class="rule reveal" aria-hidden="true"></div>
+        <p class="game-hint reveal" id="title-hint"></p>
+        <p class="disclaimer reveal" id="title-disclaimer"></p>
+        <div class="title-actions reveal">
+          <button class="btn btn--primary" id="btn-start" type="button">进入游戏</button>
+          <button class="btn btn--ghost" id="btn-archive-title" type="button">结局收藏</button>
+        </div>
+        <p class="footnote reveal">单周目约 25 分钟 · 双线 14 个决策点 · 可随时回到任意节点重选</p>
+      </div>
+    </section>
+
+    <!-- 双线序章 -->
+    <section class="screen" id="screen-intro" aria-label="序章">
+      <div class="page-head">
+        <p class="eyebrow">序章 · 两条线</p>
+        <h2>同一个夜晚，两种立场</h2>
+        <p class="lead">你将同时走过反抗与保卫两条线。它们交替推进，彼此看不见对方，却会被对方的每一步改变。</p>
+      </div>
+      <div class="intro-grid">
+        <div class="intro-card" id="intro-R"></div>
+        <div class="intro-card" id="intro-S"></div>
+      </div>
+      <div class="rule" aria-hidden="true"></div>
+      <p class="intro-note">注意：某些选择在另一条线上激起回响时，你会看到提示。那些回响不会解释原因——两条线的人始终不知道对方的存在。</p>
+      <div class="page-foot">
+        <button class="btn btn--primary" id="btn-intro-next" type="button">开始第一幕</button>
+      </div>
+    </section>
+
+    <!-- 剧情节点 -->
+    <section class="screen" id="screen-story" aria-label="剧情与抉择">
+      <header class="story-head">
+        <span class="act-label" id="story-act"></span>
+        <span class="node-count" id="story-count"></span>
+      </header>
+      <div class="line-badge" id="story-line-badge"></div>
+      <h2 class="story-title" id="story-title"></h2>
+      <div class="rule rule--short" aria-hidden="true"></div>
+      <div class="prose" id="story-prose"></div>
+      <p class="forewarning" id="story-forewarning" hidden></p>
+      <p class="question" id="story-question"></p>
+      <div class="options" id="story-options" role="group" aria-label="抉择选项"></div>
+    </section>
+
+    <!-- 幕间提示 -->
+    <section class="screen" id="screen-hint" aria-label="回响与提示">
+      <div class="hint-inner">
+        <p class="eyebrow" id="hint-eyebrow"></p>
+        <blockquote class="hint-text" id="hint-text"></blockquote>
+        <div class="cross-box" id="cross-box" hidden>
+          <p class="cross-label">跨线回响</p>
+          <p class="cross-text" id="cross-text"></p>
+          <p class="cross-hint" id="cross-hint"></p>
+        </div>
+        <button class="btn btn--primary" id="btn-hint-next" type="button">继续</button>
+      </div>
+    </section>
+
+    <!-- 流程图 -->
+    <section class="screen screen--wide" id="screen-flow" aria-label="剧情流程图">
+      <div class="page-head">
+        <p class="eyebrow">流程图 · 回溯</p>
+        <h2>你走过的路径</h2>
+        <p class="lead" id="flow-lead"></p>
+      </div>
+      <div class="flow-legend">
+        <span><i class="dot dot--done"></i>已走过</span>
+        <span><i class="dot dot--now"></i>当前</span>
+        <span><i class="dot dot--future"></i>未到达</span>
+        <span><i class="dot dot--fate"></i>命运分歧点</span>
+      </div>
+      <div class="flow-board" id="flow-board"></div>
+      <div class="flow-note">
+        <p>点击任意<strong>已走过</strong>的节点，将从该节点<strong>完全重选</strong>——其后所有抉择都会清空，两条线的状态一并回退。</p>
+        <p class="flow-note-sub">命运分歧点以菱形标记。它们改变的不只是数值，还有后续的文本与回响。</p>
+      </div>
+      <div class="page-foot">
+        <button class="btn btn--primary" id="btn-flow-back" type="button">返回游戏</button>
+      </div>
+    </section>
+
+    <!-- 结局 -->
+    <section class="screen" id="screen-ending" aria-label="结局">
+      <div class="page-head">
+        <p class="eyebrow">终章 · 组合结局</p>
+        <h2 class="ending-combo" id="ending-combo-name"></h2>
+        <p class="ending-combo-text" id="ending-combo-text"></p>
+      </div>
+      <div class="ending-tabs" id="ending-tabs">
+        <button class="tab tab--active" data-tab="R" type="button">反抗线</button>
+        <button class="tab" data-tab="S" type="button">保卫线</button>
+      </div>
+      <div class="ending-panel" id="ending-panel-R"></div>
+      <div class="ending-panel" id="ending-panel-S" hidden></div>
+      <div class="page-foot">
+        <button class="btn btn--primary" id="btn-ending-recap" type="button">通关回顾</button>
+        <button class="btn btn--ghost" id="btn-ending-flow" type="button">回到决策点</button>
+        <button class="btn btn--ghost" id="btn-ending-archive" type="button">结局收藏</button>
+      </div>
+    </section>
+
+    <!-- 通关回顾 -->
+    <section class="screen" id="screen-recap" aria-label="通关回顾">
+      <div class="page-head">
+        <p class="eyebrow">结算</p>
+        <h2>通关回顾</h2>
+        <p class="lead" id="recap-summary"></p>
+      </div>
+      <div class="recap-line" id="recap-R"></div>
+      <div class="recap-line" id="recap-S"></div>
+      <div class="recap-block">
+        <h3>跨线回响记录</h3>
+        <div id="recap-crosses"></div>
+      </div>
+      <p class="recap-note">档位为定性描述，不展示具体分数。</p>
+      <div class="page-foot">
+        <button class="btn btn--primary" id="btn-recap-flow" type="button">回到决策点</button>
+        <button class="btn btn--ghost" id="btn-recap-again" type="button">重新开始</button>
+        <button class="btn btn--ghost" id="btn-recap-archive" type="button">结局收藏</button>
+      </div>
+    </section>
+
+    <!-- 结局收藏 -->
+    <section class="screen" id="screen-archive" aria-label="结局收藏">
+      <div class="page-head">
+        <p class="eyebrow">记录</p>
+        <h2>结局收藏</h2>
+        <p class="lead" id="archive-count"></p>
+      </div>
+      <div class="archive-section">
+        <h3>单线结局</h3>
+        <div class="archive-grid" id="archive-single"></div>
+      </div>
+      <div class="archive-section">
+        <h3>组合结局 · 3 × 3</h3>
+        <div class="archive-grid archive-grid--combo" id="archive-combo"></div>
+      </div>
+      <div class="page-foot">
+        <button class="btn btn--ghost" id="btn-archive-back" type="button">返回</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>《七日密令》· 虚构演绎</span>
+    <span>人物、国名、机构与情节均不对应真实个人与事件</span>
+  </footer>
+
+  <script src="game-data.js"></script>
+  <script src="engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
