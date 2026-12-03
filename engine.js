@@ -1,6 +1,6 @@
-/* 《七日密令》双线判定引擎 · V2
+/* 《七日密令》单阵营判定引擎 · V3
  * 纯逻辑模块，无 DOM 依赖，可在 Node 中直接测试。
- * 支持：双线独立判定、跨线影响、选择历史与重放（完全重选回溯）、双线结算组合。
+ * 支持：单线判定、选择历史与重放（完全重选回溯）、单结局结算。
  */
 (function (global) {
   'use strict';
@@ -16,20 +16,18 @@
     return {
       scores: {}, flagCount: 0, flagLog: [], hintedFlagCount: 0,
       pending: false, pendingResolved: false, formalRemedy: false,
-      history: [], finaleKey: null, finaleLabel: null, bias: null, varianceResult: null,
-      crossIn: [], crossOut: []
+      history: [], finaleKey: null, finaleLabel: null, bias: null, varianceResult: null
     };
   }
 
-  function createGame() {
-    var lines = {};
-    ['R', 'S'].forEach(function (k) {
-      var ls = blankLineState();
-      DATA.sides[k].dims.forEach(function (d) { ls.scores[d] = 0; });
-      lines[k] = ls;
-    });
-    return { version: 2, lines: lines, flowIndex: 0, completed: false };
+  function createGame(sideKey) {
+    var side = (sideKey === 'S') ? 'S' : 'R';
+    var line = blankLineState();
+    DATA.sides[side].dims.forEach(function (d) { line.scores[d] = 0; });
+    return { version: 3, side: side, line: line, flowIndex: 0, completed: false };
   }
+
+  function flowOf(game) { return DATA.flows[game.side]; }
 
   function nodeOf(sideKey, nodeId) {
     var side = DATA.sides[sideKey];
@@ -46,27 +44,11 @@
     });
   }
 
-  /* 跨线影响：把一条线的选择映射为另一条线的分值变化 */
-  function applyCrossEffects(game, sideKey, nodeId, optionKey) {
-    var out = [];
-    DATA.crossEffects.forEach(function (x) {
-      if (x.from !== nodeId || x.option !== optionKey) return;
-      var target = game.lines[x.to];
-      Object.keys(x.effect).forEach(function (d) {
-        target.scores[d] = round(target.scores[d] + x.effect[d]);
-      });
-      target.crossIn.push({ id: x.id, from: nodeId, option: optionKey, text: x.text, hint: x.hint });
-      game.lines[sideKey].crossOut.push({ id: x.id, to: x.to });
-      out.push(x);
-    });
-    return out;
-  }
-
   /* 应用主节点抉择 */
   function applyChoice(game, flowItem, option) {
-    var sideKey = flowItem.side;
+    var sideKey = game.side;
     var node = nodeOf(sideKey, flowItem.node);
-    var line = game.lines[sideKey];
+    var line = game.line;
     var remedialHalved = line.flagCount >= 2;
 
     Object.keys(option.delta).forEach(function (d) {
@@ -88,13 +70,11 @@
       }
     }
 
-    var crosses = applyCrossEffects(game, sideKey, node.id, option.key);
     line.history.push({
-      flow: game.flowIndex, side: sideKey, node: node.id, option: option.key,
-      label: option.label, crosses: crosses.map(function (c) { return c.id; })
+      flow: game.flowIndex, side: sideKey, node: node.id,
+      option: option.key, label: option.label
     });
     game.flowIndex += 1;
-    return crosses;
   }
 
   function hashString(s) {
@@ -105,8 +85,8 @@
 
   /* 应用临场抉择 */
   function applyFinale(game, flowItem, option) {
-    var sideKey = flowItem.side;
-    var line = game.lines[sideKey];
+    var sideKey = game.side;
+    var line = game.line;
 
     Object.keys(option.effects).forEach(function (d) {
       line.scores[d] = round(line.scores[d] + option.effects[d]);
@@ -145,12 +125,11 @@
     }
 
     line.history.push({
-      flow: game.flowIndex, side: sideKey, node: flowItem.node, option: option.key,
-      label: option.label, crosses: [], finale: true
+      flow: game.flowIndex, side: sideKey, node: flowItem.node,
+      option: option.key, label: option.label, finale: true
     });
     game.flowIndex += 1;
-    if (game.flowIndex >= DATA.flow.length) game.completed = true;
-    return [];
+    if (game.flowIndex >= DATA.flows[sideKey].length) game.completed = true;
   }
 
   function near(a, b) { return Math.abs(a - b) < EPS; }
@@ -224,23 +203,11 @@
       flags: line.flagCount, flagLog: line.flagLog.slice(),
       finaleKey: line.finaleKey, finaleLabel: line.finaleLabel,
       varianceResult: line.varianceResult,
-      crossIn: line.crossIn.slice(), crossOut: line.crossOut.slice(),
       history: line.history.slice()
     };
   }
 
-  /* 双线结算 + 组合评价 */
-  function settle(game) {
-    var r = settleLine(game.lines.R, 'R');
-    var s = settleLine(game.lines.S, 'S');
-    var comboKey = r.key + '-' + s.key;
-    var combo = DATA.combos[comboKey] || { name: '未命名', text: '' };
-    return {
-      R: r, S: s, comboKey: comboKey,
-      comboName: combo.name, comboText: combo.text,
-      codes: [r.key, s.key]
-    };
-  }
+  function settle(game) { return settleLine(game.line, game.side); }
 
   function testCond(cond, line) {
     if (!cond) return false;
@@ -282,27 +249,28 @@
   }
 
   /* 回溯：按选择序列重放，实现"完全重选"语义 */
-  function replay(historyPrefix) {
-    var game = createGame();
+  function replay(historyPrefix, sideKey) {
+    var game = createGame(sideKey);
+    var flow = DATA.flows[game.side];
     historyPrefix.forEach(function (h) {
-      var flowItem = DATA.flow[h.flow];
-      if (!flowItem) return;
-      var node = nodeOf(flowItem.side, flowItem.node);
+      var item = flow[h.flow];
+      if (!item) return;
+      var node = nodeOf(game.side, item.node);
       var opt = (node.options || []).filter(function (o) { return o.key === h.option; })[0];
       if (!opt) return;
-      if (node === DATA.sides[flowItem.side].finale) applyFinale(game, flowItem, opt);
-      else applyChoice(game, flowItem, opt);
+      if (item.finale) applyFinale(game, item, opt);
+      else applyChoice(game, item, opt);
     });
     return game;
   }
 
   /* 从某个流程节点回溯：保留该节点之前的选择，丢弃该节点及其后 */
-  function rewindTo(fullHistory, flowIndex) {
-    return replay(fullHistory.filter(function (h) { return h.flow < flowIndex; }));
+  function rewindTo(fullHistory, flowIndex, sideKey) {
+    return replay(fullHistory.filter(function (h) { return h.flow < flowIndex; }), sideKey);
   }
 
   var API = {
-    createGame: createGame, applyChoice: applyChoice, applyFinale: applyFinale,
+    createGame: createGame, flowOf: flowOf, applyChoice: applyChoice, applyFinale: applyFinale,
     settle: settle, settleLine: settleLine, totalScore: totalScore,
     buildEndingText: buildEndingText, getHint: getHint, tier: tier,
     replay: replay, rewindTo: rewindTo, nodeOf: nodeOf

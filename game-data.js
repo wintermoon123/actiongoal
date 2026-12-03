@@ -1,4 +1,4 @@
-/* 《七日密令》双线剧情数据 · V2
+/* 《七日密令》单阵营剧情数据 · V3
  * 全部人物、国名、机构、情节均为虚构演绎，不对应任何真实个人与事件。
  * 全文不描写审讯、暴力、处决细节；牺牲与失败以克制留白呈现。
  */
@@ -7,10 +7,10 @@
 
   var META = {
     title: '七日密令',
-    subtitle: '双线并行 · 一场关于信任、时机与代价的文字抉择',
+    subtitle: '阵营二选一 · 一场关于信任、时机与代价的文字抉择',
     disclaimer: '本作为虚构演绎。人物、国名、机构与情节均不对应任何真实个人与事件；全文不描写审讯、暴力与处决细节，牺牲与失败以克制留白呈现。',
-    version: '2.0',
-    hint: '两条线交替推进。你的每一个选择，都可能在另一条线上激起回响。'
+    version: '3.0',
+    hint: '每局只能选择一个阵营。选定之后，沿这条线走到终章——途中可随时回到任意决策点重选。'
   };
 
   var SIDES = {
@@ -353,78 +353,33 @@
     }
   };
 
-  /* 双线推进顺序：按幕交替，每条线 6 主节点 + 1 临场 */
-  var FLOW = [
-    { side: 'R', node: 'R-1', act: 1, actName: '处境与入场', fateful: false },
-    { side: 'S', node: 'S-1', act: 1, actName: '处境与入场', fateful: false },
-    { side: 'R', node: 'R-2', act: 2, actName: '卷入与摸排', fateful: true },
-    { side: 'S', node: 'S-2', act: 2, actName: '卷入与摸排', fateful: true },
-    { side: 'R', node: 'R-3', act: 2, actName: '卷入与摸排', fateful: false },
-    { side: 'S', node: 'S-3', act: 2, actName: '卷入与摸排', fateful: false },
-    { side: 'R', node: 'R-4', act: 3, actName: '筹备与压力', fateful: true },
-    { side: 'S', node: 'S-4', act: 3, actName: '筹备与压力', fateful: false },
-    { side: 'R', node: 'R-5', act: 3, actName: '筹备与压力', fateful: false },
-    { side: 'S', node: 'S-5', act: 3, actName: '筹备与压力', fateful: true },
-    { side: 'R', node: 'R-6', act: 4, actName: '行动日与收网', fateful: true },
-    { side: 'S', node: 'S-6', act: 4, actName: '行动日与收网', fateful: true },
-    { side: 'R', node: 'R-FINALE', act: 4, actName: '行动日与收网', fateful: true, finale: true },
-    { side: 'S', node: 'S-FINALE', act: 4, actName: '行动日与收网', fateful: true, finale: true }
-  ];
-
-  /* 跨线影响：一条线的选择，在另一条线激起回响 */
-  var CROSS_EFFECTS = [
-    {
-      id: 'X1', from: 'R-2', option: 'A', to: 'S',
-      effect: { E: 1, C: 1 },
-      text: '你经手的那份行程表在传递途中留下了一份复写件。几天后，它出现在保卫机构的案卷里——你不知道它最终被谁看见。',
-      hint: '反抗线的痕迹，成了保卫线的线索。'
-    },
-    {
-      id: 'X2', from: 'R-3', option: 'A', to: 'S',
-      effect: { E: 1, C: -1 },
-      text: '你的试探有了回应——一条匿名线索送到了保卫机构。他们开始注意那个名字，却仍不确定它意味着什么。',
-      hint: '一次试探，在另一条线上换来了一条线索。'
-    },
-    {
-      id: 'X3', from: 'S-2', option: 'B', to: 'R',
-      effect: { S: 1 },
-      text: '旧识那部分被转交他人，没人再盯着摇摆者。他因此更愿意听你说话——你并不知道原因。',
-      hint: '保卫线的回避，给反抗线留出了空隙。'
-    },
-    {
-      id: 'X4', from: 'R-4', option: 'A', to: 'S',
-      effect: { E: 1, C: -1 },
-      text: '摇摆者进了圈子，也带进来一句多余的话。保卫线的线人记录上，多了一条没有旁证的供述。',
-      hint: '多一个新成员，就多一个可能被看见的影子。'
-    },
-    {
-      id: 'X5', from: 'S-5', option: 'B', to: 'R',
-      effect: { S: -1 },
-      text: '越界的动静传到街上。你在行动前的排查中，多了一分说不清来源的警觉。',
-      hint: '保卫线的越界，让反抗线提前嗅到了危险。'
-    },
-    {
-      id: 'X6', from: 'R-6', option: 'A', to: 'S',
-      effect: { E: -1 },
-      text: '可疑联系被切断。保卫线原本跟踪的那条线索，在最后几天断了。',
-      hint: '反抗线的收手，抹掉了保卫线的足迹。'
-    }
-  ];
-
-  /* 双线组合的整体评价（3×3） */
-  var COMBOS = {
-    'R1-S1': { name: '对照', text: '同一夜，两端的灯都亮着。一边等来裂缝，一边收起网。两份报告写在同一种纸上，没有一个字提到对方。' },
-    'R1-S2': { name: '漏网', text: '裂缝开了，而追的人慢了一步。事后有人说，那份线索曾在案头放过一晚——没有人记得是谁把它翻了过去。' },
-    'R1-S3': { name: '各自的答案', text: '一边等到了想等的结果，一边在最后一页签字前停住。两条线在同一个清晨分开，各自走向自己的余波。' },
-    'R2-S1': { name: '擦肩', text: '网收得很紧，只差一件事没有发生。多年以后，档案里仍留着一页空白，没有人填，也没有人问。' },
-    'R2-S2': { name: '未竟', text: '计划停在最后一刻，线索也停在最后一环。两边都只差一步，而那一步始终没有人迈出去。' },
-    'R2-S3': { name: '悬置', text: '一边收手，一边沉默。事情没有结局，只是停在那里——像一封写好却没有寄出的信。' },
-    'R3-S1': { name: '名单的边缘', text: '档案上的名字一个个被划去，而另一份报告写满了同一个夜晚的胜利。两套纸张叠在一起，边缘并不对齐。' },
-    'R3-S2': { name: '双重雾', text: '名单散了，线索也断了。此后很长一段时间，这座城市里没有人说得清那个夜晚到底发生过什么。' },
-    'R3-S3': { name: '无人作答', text: '一端是划去的名字，一端是未签的报告。两条线最终都没有给出答案，只剩下各自走廊里亮着的灯。' }
+  /* 单线流程：每个阵营 6 主节点 + 1 临场，共 7 个决策点 */
+  var ACT_NAMES = {
+    1: '处境与入场', 2: '卷入与摸排', 3: '筹备与压力', 4: '行动日与收网'
+  };
+  var FATEFUL = {
+    R: ['R-2', 'R-4', 'R-6'],
+    S: ['S-2', 'S-5', 'S-6']
   };
 
-  var DATA = { meta: META, sides: SIDES, flow: FLOW, crossEffects: CROSS_EFFECTS, combos: COMBOS };
+  function makeFlow(sideKey) {
+    var side = SIDES[sideKey];
+    var list = side.nodes.map(function (n) {
+      return {
+        side: sideKey, node: n.id, act: n.act, actName: ACT_NAMES[n.act],
+        fateful: FATEFUL[sideKey].indexOf(n.id) !== -1
+      };
+    });
+    list.push({
+      side: sideKey, node: sideKey + '-FINALE', act: 4, actName: ACT_NAMES[4],
+      fateful: true, finale: true
+    });
+    return list;
+  }
+
+  var FLOWS = { R: makeFlow('R'), S: makeFlow('S') };
+
+  var DATA = { meta: META, sides: SIDES, flows: FLOWS };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = DATA;
   global.GAME_DATA = DATA;

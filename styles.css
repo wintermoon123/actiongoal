@@ -1,4 +1,4 @@
-/* 《七日密令》样式 V2 · 纯 CSS，无外部字体与图片依赖 */
+/* 《七日密令》样式 V3 · 纯 CSS，无外部字体与图片依赖 */
 
 :root {
   --bg: #12100e;
@@ -117,16 +117,25 @@ h1, h2, h3 { font-weight: 400; margin: 0; }
 /* ---------- 序章 ---------- */
 .intro-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
 .intro-card {
+  display: block; width: 100%; text-align: left;
   border: 1px solid var(--line); padding: 26px 22px;
   background: rgba(255, 255, 255, 0.012);
+  color: var(--ink); font-family: var(--serif); cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease, transform 0.15s ease;
 }
+.intro-card:hover { border-color: var(--accent); background: var(--accent-soft); transform: translateY(-3px); }
+.intro-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .intro-card.is-R { border-top: 2px solid var(--accent); }
 .intro-card.is-S { border-top: 2px solid var(--blue); }
+.intro-card.is-S:hover { border-color: var(--blue); background: var(--blue-soft); }
 .intro-card .side-tag { font-family: var(--sans); font-size: 10px; letter-spacing: 0.3em; color: var(--ink-dim); }
 .intro-card.is-R .side-tag { color: var(--accent); }
 .intro-card.is-S .side-tag { color: var(--blue); }
-.intro-card h3 { font-size: 22px; letter-spacing: 0.12em; margin: 12px 0 14px; }
+.intro-card h3 { font-size: 22px; letter-spacing: 0.12em; margin: 12px 0 6px; }
+.intro-card .intro-tagline { color: var(--ink); font-size: 13px; margin-bottom: 14px; }
 .intro-card p { margin: 0 0 10px; font-size: 14px; color: var(--ink-soft); line-height: 1.85; }
+.intro-pick { display: block; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); font-family: var(--sans); font-size: 11px; letter-spacing: 0.18em; color: var(--accent); }
+.intro-card.is-S .intro-pick { color: var(--blue); }
 .intro-note { font-family: var(--sans); font-size: 12px; color: var(--ink-dim); line-height: 1.9; }
 
 /* ---------- 剧情 ---------- */
