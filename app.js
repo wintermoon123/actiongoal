@@ -5,7 +5,6 @@
   var D = window.GAME_DATA;
   var E = window.GameEngine;
   var STORE_KEY = 'qimi_dual_endings_v1'; /* 沿用旧键，保留已有解锁记录 */
-  var SAVE_KEY = 'qimi_save_v3';
 
   var state = {
     side: null,
@@ -25,7 +24,7 @@
     var t = $(id);
     if (t) { t.classList.add('screen--active'); window.scrollTo({ top: 0, behavior: 'auto' }); }
     syncToolbar(id);
-    refreshSaveButtons();
+    refreshTitle();
   }
 
   function syncToolbar(screenId) {
@@ -75,7 +74,7 @@
     } catch (e) { /* 隐私模式忽略 */ }
   }
 
-  /* ---------- 进度存档 / 读档 ---------- */
+  /* ---------- 轻量提示 ---------- */
   var toastTimer = null;
   function toast(msg) {
     var t = $('toast');
@@ -85,70 +84,9 @@
     toastTimer = setTimeout(function () { t.hidden = true; }, 2600);
   }
 
-  function stamp(iso) {
-    var dt = iso ? new Date(iso) : new Date();
-    if (isNaN(dt.getTime())) return '';
-    function p(n) { return n < 10 ? '0' + n : String(n); }
-    return p(dt.getMonth() + 1) + '/' + p(dt.getDate()) + ' ' + p(dt.getHours()) + ':' + p(dt.getMinutes());
-  }
-
-  function readSave() {
-    try {
-      var raw = localStorage.getItem(SAVE_KEY);
-      if (!raw) return null;
-      var d = JSON.parse(raw);
-      if (!d || d.version !== 3 || !d.game || !d.side || !D.flows[d.side]) return null;
-      return d;
-    } catch (e) { return null; }
-  }
-
-  function saveLabel(d) {
-    if (!d) return '';
-    var side = D.sides[d.side] ? D.sides[d.side].name : '';
-    var total = D.flows[d.side].length;
-    var progress = d.result ? '结局 ' + d.result.key
-      : '第 ' + ((d.game.flowIndex || 0) + 1) + ' / ' + total + ' 决策点';
-    return side + ' · ' + progress + ' · ' + stamp(d.savedAt);
-  }
-
-  function refreshSaveButtons() {
-    var d = readSave();
-    var has = !!d;
-    var label = has ? '读取存档：' + saveLabel(d) : '暂无存档';
-    $('btn-load').disabled = !has;
-    $('btn-load-title').disabled = !has;
-    $('btn-load').title = label;
-    $('btn-load-title').title = label;
+  /* 标题页只保留「继续游戏」入口 */
+  function refreshTitle() {
     $('btn-resume-title').hidden = !state.game;
-  }
-
-  function saveProgress() {
-    if (!state.game) { toast('尚未开始游戏'); return; }
-    var data = {
-      version: 3, savedAt: new Date().toISOString(),
-      side: state.side, game: state.game,
-      fullHistory: state.fullHistory, result: state.result
-    };
-    try {
-      localStorage.setItem(SAVE_KEY, JSON.stringify(data));
-      toast('已存档 · ' + saveLabel(data));
-      refreshSaveButtons();
-    } catch (e) { toast('存档失败：浏览器存储不可用'); }
-  }
-
-  function loadProgress() {
-    var d = readSave();
-    if (!d) { toast('暂无存档'); return; }
-    if (state.game && !window.confirm('读取存档将覆盖当前进度，继续？')) return;
-    state.side = d.side;
-    state.game = d.game;
-    state.fullHistory = d.fullHistory || [];
-    state.result = d.result || null;
-    state.flowReturn = 'screen-story';
-    if (state.result) renderEnding();
-    else renderCurrent();
-    toast('已读档 · ' + saveLabel(d));
-    refreshSaveButtons();
   }
 
   function goHome() {
@@ -168,7 +106,6 @@
     $('title-hint').textContent = D.meta.hint;
     $('btn-start').addEventListener('click', renderIntro);
     $('btn-resume-title').addEventListener('click', resumeGame);
-    $('btn-load-title').addEventListener('click', loadProgress);
     $('btn-archive-title').addEventListener('click', function () { openArchive('title'); });
   }
 
@@ -430,8 +367,6 @@
 
   /* ---------- 事件绑定 ---------- */
   function initEvents() {
-    $('btn-save').addEventListener('click', saveProgress);
-    $('btn-load').addEventListener('click', loadProgress);
     $('btn-home').addEventListener('click', goHome);
     $('btn-hint-next').addEventListener('click', renderCurrent);
     $('btn-open-flow').addEventListener('click', function () { openFlow(state.result ? 'screen-ending' : 'screen-story'); });
@@ -450,5 +385,5 @@
 
   initTitle();
   initEvents();
-  refreshSaveButtons();
+  refreshTitle();
 })();
