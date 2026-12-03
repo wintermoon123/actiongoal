@@ -16,7 +16,12 @@
     <div class="toolbar-inner">
       <span class="toolbar-brand">七日密令</span>
       <span class="toolbar-status" id="toolbar-status"></span>
-      <button class="toolbar-btn" id="btn-open-flow" type="button">流程图</button>
+      <div class="toolbar-actions">
+        <button class="toolbar-btn" id="btn-save" type="button" title="保存当前进度">存档</button>
+        <button class="toolbar-btn" id="btn-load" type="button" title="读取已保存的进度">读档</button>
+        <button class="toolbar-btn" id="btn-home" type="button" title="返回主界面，当前进度仍保留在内存中">主界面</button>
+        <button class="toolbar-btn" id="btn-open-flow" type="button">流程图</button>
+      </div>
     </div>
   </header>
 
@@ -33,6 +38,8 @@
         <p class="disclaimer reveal" id="title-disclaimer"></p>
         <div class="title-actions reveal">
           <button class="btn btn--primary" id="btn-start" type="button">进入游戏</button>
+          <button class="btn btn--ghost" id="btn-resume-title" type="button" hidden>继续游戏</button>
+          <button class="btn btn--ghost" id="btn-load-title" type="button">读取存档</button>
           <button class="btn btn--ghost" id="btn-archive-title" type="button">结局收藏</button>
         </div>
         <p class="footnote reveal">单周目约 12 分钟 · 单线 7 个决策点 · 可随时回到任意节点重选</p>
@@ -147,6 +154,8 @@
       </div>
     </section>
   </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
   <footer class="site-footer">
     <span>《七日密令》· 虚构演绎</span>

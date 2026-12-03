@@ -110,6 +110,9 @@ function playThrough(expectCode) {
 
 console.log('=== UI 流程测试 ===');
 check('初始进入标题页', active() === 'screen-title');
+check('初始无存档时读档按钮禁用',
+  els['btn-load'].disabled === true && els['btn-load-title'].disabled === true);
+check('初始隐藏继续游戏', els['btn-resume-title'].hidden === true);
 els['btn-start'].click();
 check('进入阵营选择页', active() === 'screen-intro');
 check('序章含两条阵营介绍', els['intro-R'].children.length > 3 && els['intro-S'].children.length > 3);
@@ -151,6 +154,62 @@ els['intro-S'].click();
 check('选择保卫线后进入第 1 个决策点', active() === 'screen-story' && els['story-count'].textContent === '1 / 7');
 playThrough('S');
 check('保卫线结局编号正确', els['ending-title'].textContent.indexOf('S') !== -1);
+
+/* ---- 存档 / 读档 / 返回主界面 ---- */
+console.log('\n=== 存档交互测试 ===');
+els['btn-home'].click();
+check('主界面按钮返回标题页', active() === 'screen-title');
+check('返回主界面后隐藏工具条', els['toolbar'].hidden === true);
+check('返回主界面后显示继续游戏', els['btn-resume-title'].hidden === false);
+els['btn-resume-title'].click();
+check('继续游戏回到通关结局页', active() === 'screen-ending');
+
+/* 新开一局，走两步后存档 */
+els['btn-home'].click();
+els['btn-start'].click();
+els['intro-R'].click();
+check('新局从第 1 节点开始', els['story-count'].textContent === '1 / 7');
+for (var m = 0; m < 2; m++) {
+  els['story-options'].children[0].click();
+  els['btn-hint-next'].click();
+}
+check('存档前已推进到第 3 节点', els['story-count'].textContent === '3 / 7');
+els['btn-save'].click();
+check('存档写入 localStorage', store['qimi_save_v3'] !== undefined);
+check('存档反馈可见', els['toast'].hidden === false && els['toast'].textContent.indexOf('已存档') === 0);
+check('存档后读档按钮启用', els['btn-load'].disabled === false && els['btn-load-title'].disabled === false);
+check('存档记录含选择历史', JSON.parse(store['qimi_save_v3']).fullHistory.length === 2);
+
+/* 继续推进后读档，应回到存档位置 */
+for (var n = 0; n < 2; n++) {
+  els['story-options'].children[0].click();
+  els['btn-hint-next'].click();
+}
+check('读档前已推进到第 5 节点', els['story-count'].textContent === '5 / 7');
+confirmAnswer = true;
+els['btn-load'].click();
+check('读档恢复到存档位置', active() === 'screen-story' && els['story-count'].textContent === '3 / 7');
+check('读档反馈可见', els['toast'].textContent.indexOf('已读档') === 0);
+els['btn-open-flow'].click();
+check('读档后流程图保留 2 个已走节点', countDone(els['flow-board']).length === 2);
+els['btn-flow-back'].click();
+
+/* 主界面上的读档入口 */
+els['btn-home'].click();
+els['btn-load-title'].click();
+check('标题页读档同样恢复进度', active() === 'screen-story' && els['story-count'].textContent === '3 / 7');
+
+/* 通关后存档可恢复结局 */
+els['btn-home'].click();
+els['btn-start'].click();
+els['intro-R'].click();
+playThrough('R');
+els['btn-save'].click();
+var endSave = JSON.parse(store['qimi_save_v3']);
+check('通关存档含结局编号', !!endSave.result && /^R[123]$/.test(endSave.result.key));
+els['btn-home'].click();
+els['btn-load-title'].click();
+check('读档恢复通关结局页', active() === 'screen-ending');
 
 console.log('\n' + (failures ? '失败 ' + failures + ' 项' : '全部通过'));
 process.exit(failures ? 1 : 0);
