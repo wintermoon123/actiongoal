@@ -105,7 +105,7 @@ function playThrough(expectCode) {
   }
   check('走完 7 个节点后进入结局', active() === 'screen-ending');
   check('结局编号正确（' + expectCode + '）', els['ending-title'].textContent.indexOf(expectCode) !== -1);
-  check('结局正文已渲染', els['ending-panel'].children.length >= 3);
+  check('结局正文含扩充段落与条件变体', els['ending-panel'].children.length >= 8);
 }
 
 console.log('=== UI 流程测试 ===');
@@ -210,6 +210,32 @@ check('通关存档含结局编号', !!endSave.result && /^R[123]$/.test(endSave
 els['btn-home'].click();
 els['btn-load-title'].click();
 check('读档恢复通关结局页', active() === 'screen-ending');
+
+/* ---- 选项即时反馈 ---- */
+console.log('\n=== 文案反馈测试 ===');
+var GD = sandbox.GAME_DATA;
+els['btn-home'].click();
+els['btn-start'].click();
+els['intro-R'].click();
+els['story-options'].children[0].click();
+check('提示页显示「这一刻」即时反馈',
+  active() === 'screen-hint' && els['hint-feedback'].hidden === false);
+check('反馈与所选选项 A 一致',
+  els['hint-feedback-text'].textContent === GD.sides.R.nodes[0].options[0].feedback);
+check('定性处境提示仍然保留', els['hint-text'].textContent.length > 0);
+els['btn-hint-next'].click();
+
+els['btn-open-flow'].click();
+var firstNode = countDone(els['flow-board']).filter(function (n) {
+  return n.getAttribute('data-flow') === '0';
+})[0];
+firstNode.click();
+check('流程图可回溯至第 1 节点', els['story-count'].textContent === '1 / 7');
+els['story-options'].children[1].click();
+check('改选 B 后即时反馈随之变化',
+  els['hint-feedback-text'].textContent === GD.sides.R.nodes[0].options[1].feedback);
+check('不同选项的反馈文本不相同',
+  GD.sides.R.nodes[0].options[0].feedback !== GD.sides.R.nodes[0].options[1].feedback);
 
 console.log('\n' + (failures ? '失败 ' + failures + ' 项' : '全部通过'));
 process.exit(failures ? 1 : 0);

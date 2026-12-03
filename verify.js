@@ -30,6 +30,26 @@ check('命运分歧点标记正确',
   D.flows.R.filter(function (f) { return f.fateful; }).length === 4 &&
   D.flows.S.filter(function (f) { return f.fateful; }).length === 4);
 
+var allOpts = ['R', 'S'].reduce(function (arr, k) {
+  return arr.concat(D.sides[k].nodes.reduce(function (a, n) { return a.concat(n.options); }, []), D.sides[k].finale.options);
+}, []);
+check('序章与全部节点正文不少于 5 段',
+  ['R', 'S'].every(function (k) {
+    return D.sides[k].intro.length >= 5 &&
+      D.sides[k].nodes.every(function (n) { return n.story.length >= 5; });
+  }));
+check('临场正文不少于 5 段',
+  D.sides.R.finale.story.length >= 5 && D.sides.S.finale.story.length >= 5);
+check('全部 ' + allOpts.length + ' 个选项具备即时反馈文本',
+  allOpts.every(function (o) { return typeof o.feedback === 'string' && o.feedback.length >= 20; }));
+check('结局正文不少于 5 段、条件变体不少于 3 条',
+  ['R', 'S'].every(function (k) {
+    return Object.keys(D.sides[k].endings).every(function (c) {
+      var e = D.sides[k].endings[c];
+      return e.body.length >= 5 && e.variants.length >= 3;
+    });
+  }));
+
 console.log('\n=== 规则断言 ===');
 function node(side, id) {
   return D.sides[side].nodes.filter(function (n) { return n.id === id; })[0];

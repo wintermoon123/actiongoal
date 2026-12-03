@@ -232,7 +232,7 @@
           flow: state.game.flowIndex - 1, side: state.side,
           node: item.node, option: opt.key, label: opt.label
         });
-        showHint(item);
+        showHint(item, opt);
       }));
     });
     show('screen-story');
@@ -261,7 +261,7 @@
           flow: state.game.flowIndex - 1, side: state.side,
           node: item.node, option: opt.key, label: opt.label, finale: true
         });
-        showHint(item);
+        showHint(item, opt);
       }));
     });
     show('screen-story');
@@ -282,9 +282,17 @@
     return btn;
   }
 
-  /* ---------- 幕间提示 ---------- */
-  function showHint(item) {
+  /* ---------- 幕间提示与选项即时反馈 ---------- */
+  function showHint(item, opt) {
     $('hint-eyebrow').textContent = D.sides[state.side].name + ' · 第' + ['一','二','三','四'][item.act - 1] + '幕';
+    var box = $('hint-feedback');
+    if (opt && opt.feedback) {
+      $('hint-feedback-text').textContent = opt.feedback;
+      box.hidden = false;
+    } else {
+      $('hint-feedback-text').textContent = '';
+      box.hidden = true;
+    }
     $('hint-text').textContent = E.getHint(state.game.line, state.side);
     show('screen-hint');
   }
